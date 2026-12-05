@@ -17,10 +17,15 @@ CREATE TABLE IF NOT EXISTS leads (
  status TEXT NOT NULL DEFAULT 'new', notes TEXT DEFAULT '', created_at TEXT NOT NULL,
  contact TEXT DEFAULT '', updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS donation_campaigns (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, goal_amount REAL NOT NULL CHECK(goal_amount > 0),
+ currency TEXT NOT NULL, description TEXT DEFAULT '', provider TEXT NOT NULL, url TEXT DEFAULT '',
+ status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS transactions (
  id INTEGER PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('sale','fee','refund','expense','payout','donation')),
  amount REAL NOT NULL CHECK(amount >= 0), currency TEXT NOT NULL DEFAULT 'PKR',
- reference TEXT DEFAULT '', notes TEXT DEFAULT '', occurred_at TEXT NOT NULL
+ reference TEXT DEFAULT '', notes TEXT DEFAULT '', occurred_at TEXT NOT NULL, campaign_id INTEGER
 );
 CREATE TABLE IF NOT EXISTS tasks (
  id INTEGER PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft',
@@ -96,6 +101,9 @@ def initialize():
             db.execute("ALTER TABLE leads ADD COLUMN contact TEXT DEFAULT ''")
         if "updated_at" not in lead_columns:
             db.execute("ALTER TABLE leads ADD COLUMN updated_at TEXT")
+        transaction_columns = {row["name"] for row in db.execute("PRAGMA table_info(transactions)").fetchall()}
+        if "campaign_id" not in transaction_columns:
+            db.execute("ALTER TABLE transactions ADD COLUMN campaign_id INTEGER")
         db.execute("INSERT INTO audit_log(event,detail,created_at) VALUES(?,?,?)",
                    ("system.startup", "Local database initialized", now()))
 
