@@ -136,6 +136,29 @@ CREATE TABLE IF NOT EXISTS growth_channels (
  id INTEGER PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, cost TEXT NOT NULL DEFAULT 'unknown',
  notes TEXT DEFAULT '', created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS product_releases (
+ id INTEGER PRIMARY KEY, product_slug TEXT NOT NULL, version TEXT NOT NULL, notes TEXT DEFAULT '',
+ package_path TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL, approved_at TEXT,
+ UNIQUE(product_slug,version)
+);
+CREATE TABLE IF NOT EXISTS product_purchases (
+ id INTEGER PRIMARY KEY, product_slug TEXT NOT NULL, buyer_ref TEXT NOT NULL, order_ref TEXT NOT NULL UNIQUE,
+ amount REAL NOT NULL CHECK(amount >= 0), currency TEXT NOT NULL, status TEXT NOT NULL,
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS product_licenses (
+ id INTEGER PRIMARY KEY, product_slug TEXT NOT NULL, purchase_id INTEGER REFERENCES product_purchases(id) ON DELETE SET NULL,
+ key_hash TEXT NOT NULL UNIQUE, status TEXT NOT NULL DEFAULT 'active', expires_at TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS product_downloads (
+ id INTEGER PRIMARY KEY, product_slug TEXT NOT NULL, release_id INTEGER NOT NULL REFERENCES product_releases(id),
+ downloaded_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS marketplace_channels (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, cost TEXT NOT NULL DEFAULT 'unknown',
+ notes TEXT DEFAULT '', created_at TEXT NOT NULL
+);
 """
 
 @contextmanager
