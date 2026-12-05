@@ -24,7 +24,7 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(reports["USD"]["net_before_payout"],95)
         self.assertEqual(reports["USD"]["cash_after_payout"],75)
         self.assertEqual(reports["PKR"]["donation"],5000)
-        self.assertEqual(len(finance.monthly_report()),3)
+        self.assertEqual(len(finance.monthly_report()),4)
     def test_donation_campaign_goal_and_transaction(self):
         campaign=finance.create_donation_campaign("Support development",1000,"PKR",provider="github_sponsors")
         self.assertEqual(campaign["status"],"draft")
