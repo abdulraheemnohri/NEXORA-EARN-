@@ -2,7 +2,8 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse
 import json
-from core.database import initialize, summary, recent_activity
+from core.database import initialize, summary, recent_activity, record_product, record_event
+from modules.product_factory import create_product, list_products, package_product
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
@@ -18,14 +19,45 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _json(self, status, payload):
+        return self._send(status, json.dumps(payload), "application/json; charset=utf-8")
+
     def do_GET(self):
         path = urlparse(self.path).path
         if path == "/api/summary":
-            payload = {"summary": summary(), "activity": recent_activity()}
-            return self._send(200, json.dumps(payload), "application/json; charset=utf-8")
+            return self._json(200, {"summary": summary(), "activity": recent_activity()})
+        if path == "/api/products":
+            return self._json(200, {"products": list_products()})
         if path in ("/", "/index.html"):
             return self._send(200, (ROOT / "dashboard" / "index.html").read_text(encoding="utf-8"))
         return self._send(404, "Not found")
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        if path not in ("/api/products", "/api/products/package"):
+            return self._send(404, "Not found")
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 2 or length > 16384:
+                return self._json(400, {"error": "Request body must be between 2 bytes and 16 KB."})
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(body, dict):
+                return self._json(400, {"error": "JSON object required."})
+            if path == "/api/products":
+                manifest = create_product(body.get("name", ""), body.get("category", "utility"), body.get("description", ""))
+                record_product(manifest)
+                return self._json(201, {"product": manifest})
+            relative = package_product(body.get("slug", ""))
+            record_event("product.packaged", relative)
+            return self._json(200, {"package": relative, "status": "draft"})
+        except FileExistsError as exc:
+            return self._json(409, {"error": str(exc)})
+        except FileNotFoundError as exc:
+            return self._json(404, {"error": str(exc)})
+        except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return self._json(400, {"error": str(exc)})
+        except Exception:
+            return self._json(500, {"error": "Unexpected local error. Check logs."})
 
     def log_message(self, fmt, *args):
         print("[HTTP]", fmt % args)
