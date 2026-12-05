@@ -159,6 +159,13 @@ CREATE TABLE IF NOT EXISTS marketplace_channels (
  id INTEGER PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, cost TEXT NOT NULL DEFAULT 'unknown',
  notes TEXT DEFAULT '', created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS installed_skills (
+ skill_id TEXT PRIMARY KEY, name TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1, installed_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS skill_runs (
+ id INTEGER PRIMARY KEY, skill_id TEXT NOT NULL, input_json TEXT NOT NULL, result_json TEXT NOT NULL, created_at TEXT NOT NULL
+);
 """
 
 @contextmanager
