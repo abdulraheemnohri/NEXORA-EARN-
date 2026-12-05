@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXORA EARN</title><style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--line:#283653;--muted:#9aabc8;--text:#edf3ff;--accent:#7c9cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#1a2a4b,var(--bg) 42%);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.sub{color:var(--muted)}.pill{border:1px solid #3d5b8d;border-radius:30px;padding:6px 12px;color:#b8ccff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:24px 0}.card,.panel{background:linear-gradient(145deg,#19243c,#111a2c);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 35px #0003}
+.metric{font-size:28px;font-weight:750;margin-top:8px}.label{color:var(--muted);font-size:13px}.sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.panel h2{font-size:17px;margin:0 0 12px}.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}a{color:#a9c1ff}
+footer{color:var(--muted);margin:24px 0;font-size:12px}
+</style></head><body><main>
+<div class="top"><div><h1>✦ NEXORA EARN</h1><div class="sub">Local-first business command center</div></div><span class="pill">● LOCAL / SAFE MODE</span></div>
+<div class="grid" id="metrics"></div>
+<div class="sections">
+<section class="panel"><h2>Income engines</h2><div class="item">▣ Digital products <span class="sub">— build, QA, package, list</span></div><div class="item">⌘ Freelance automation <span class="sub">— leads, proposals, delivery</span></div><div class="item">♡ Free software + donations <span class="sub">— publish, support tracking</span></div></section>
+<section class="panel"><h2>Automation policy</h2><div class="item">Product generation: draft only</div><div class="item">Marketing: draft only; no spam</div><div class="item">Publishing: approval required</div><div class="item">Spending / transfers: disabled</div></section>
+<section class="panel"><h2>Recent activity</h2><div id="activity" class="sub">Loading local activity…</div></section>
+</div><footer>All figures are local records, not live payment-provider balances. Add verified sales, fees, refunds and payouts through a reviewed integration. Never enter bank passwords or OTPs here.</footer>
+</main><script>
+async function load(){try{const r=await fetch('/api/summary');const d=await r.json();const s=d.summary;const items=[['Products',s.products],['Freelance leads',s.leads],['Gross sales',s.gross_sales+' PKR'],['Donations',s.donations+' PKR'],['Fees + refunds', (s.fees+s.refunds)+' PKR'],['Net before payout',s.net_before_payout+' PKR']];document.querySelector('#metrics').innerHTML=items.map(x=>'<div class="card"><div class="label">'+x[0]+'</div><div class="metric">'+x[1]+'</div></div>').join('');document.querySelector('#activity').innerHTML=d.activity.length?d.activity.map(x=>'<div class="item"><b>'+esc(x.event)+'</b><br>'+esc(x.detail)+'<br><small>'+esc(x.created_at)+'</small></div>').join(''):'No activity yet.'}catch(e){document.querySelector('#activity').textContent='Local API unavailable.'}}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}load();setInterval(load,15000);
+</script></body></html>
