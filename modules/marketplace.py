@@ -10,6 +10,8 @@ CHANNEL_COSTS={"free","freemium","paid","unknown"}
 PURCHASE_STATES={"pending","paid","refunded","cancelled"}
 
 def _slug(value):
+    raw=str(value or "")
+    if "/" in raw or "\\\\" in raw or raw in (".",".."): raise ValueError("Invalid product slug.")
     s=re.sub(r"[^a-z0-9]+","-",str(value or "").lower()).strip("-")
     if not s or len(s)>56: raise ValueError("Invalid product slug.")
     return s
@@ -32,6 +34,7 @@ def create_release(product_slug,version,notes="",approved=False):
     version=_text(version,"Version",40,True)
     if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z.+_-]{0,39}",version): raise ValueError("Invalid version format.")
     notes=_text(notes,"Release notes",4000)
+    RELEASES.mkdir(parents=True,exist_ok=True)
     package=RELEASES/(slug+"-"+version+".zip")
     if package.exists(): raise FileExistsError("This release package already exists.")
     import zipfile
