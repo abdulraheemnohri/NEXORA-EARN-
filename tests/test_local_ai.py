@@ -32,7 +32,7 @@ class LocalAITests(unittest.TestCase):
     def test_rejects_non_loopback_host(self):
         with patch.dict("os.environ",{"NEXORA_OLLAMA_HOST":"https://example.com"}):
             with self.assertRaises(ValueError):
-                local_ai.status()
+                local_ai._host()
 
 if __name__ == "__main__":
     unittest.main()
