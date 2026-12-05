@@ -11,7 +11,7 @@ PURCHASE_STATES={"pending","paid","refunded","cancelled"}
 
 def _slug(value):
     raw=str(value or "")
-    if "/" in raw or "\\\\" in raw or raw in (".",".."): raise ValueError("Invalid product slug.")
+    if "/" in raw or chr(92) in raw or raw in (".",".."): raise ValueError("Invalid product slug.")
     s=re.sub(r"[^a-z0-9]+","-",str(value or "").lower()).strip("-")
     if not s or len(s)>56: raise ValueError("Invalid product slug.")
     return s
