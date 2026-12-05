@@ -5,6 +5,7 @@ import json
 from core.database import initialize, summary, recent_activity, record_product, record_event
 from modules.product_factory import create_product, list_products, package_product
 from modules.storefront import create_listing, list_listings, approve_listing, import_orders_csv
+from modules.freelance import (create_lead, list_leads, update_lead_status, create_proposal, list_proposals, create_project, list_projects, update_project_task, update_project_status)
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
@@ -31,13 +32,20 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"products": list_products()})
         if path == "/api/storefront/listings":
             return self._json(200, {"listings": list_listings()})
+        if path == "/api/freelance/leads":
+            return self._json(200, {"leads": list_leads()})
+        if path == "/api/freelance/proposals":
+            return self._json(200, {"proposals": list_proposals()})
+        if path == "/api/freelance/projects":
+            return self._json(200, {"projects": list_projects()})
         if path in ("/", "/index.html"):
             return self._send(200, (ROOT / "dashboard" / "index.html").read_text(encoding="utf-8"))
         return self._send(404, "Not found")
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders"):
+        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status")
+        if path not in allowed:
             return self._send(404, "Not found")
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -61,6 +69,24 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/storefront/import-orders":
                 result = import_orders_csv(body.get("csv", ""), body.get("platform", "manual"))
                 return self._json(200, result)
+            if path == "/api/freelance/leads":
+                lead = create_lead(body.get("name", ""), body.get("source", ""), body.get("service", ""), body.get("notes", ""), body.get("contact", ""))
+                return self._json(201, {"lead": lead})
+            if path == "/api/freelance/leads/status":
+                lead = update_lead_status(int(body.get("id", 0)), body.get("status", ""))
+                return self._json(200, {"lead": lead})
+            if path == "/api/freelance/proposals":
+                proposal = create_proposal(int(body.get("lead_id", 0)), body.get("title", ""), body.get("scope", ""), body.get("price", 0), body.get("currency", "PKR"), body.get("timeline", ""), body.get("terms", ""))
+                return self._json(201, {"proposal": proposal, "sent": False})
+            if path == "/api/freelance/projects":
+                project = create_project(int(body.get("lead_id", 0)), body.get("name", ""), body.get("description", ""), body.get("currency", "PKR"))
+                return self._json(201, {"project": project})
+            if path == "/api/freelance/projects/status":
+                project = update_project_status(int(body.get("id", 0)), body.get("status", ""))
+                return self._json(200, {"project": project})
+            if path == "/api/freelance/tasks/status":
+                project = update_project_task(int(body.get("id", 0)), body.get("status", ""))
+                return self._json(200, {"project": project})
             relative = package_product(body.get("slug", ""))
             record_event("product.packaged", relative)
             return self._json(200, {"package": relative, "status": "draft"})
