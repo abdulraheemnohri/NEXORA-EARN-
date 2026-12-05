@@ -27,6 +27,18 @@ CREATE TABLE IF NOT EXISTS tasks (
 CREATE TABLE IF NOT EXISTS audit_log (
  id INTEGER PRIMARY KEY, event TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS storefront_listings (
+ id INTEGER PRIMARY KEY, product_slug TEXT NOT NULL, platform TEXT NOT NULL,
+ title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', price REAL NOT NULL CHECK(price >= 0),
+ currency TEXT NOT NULL DEFAULT 'USD', status TEXT NOT NULL DEFAULT 'draft',
+ created_at TEXT NOT NULL, approved_at TEXT
+);
+CREATE TABLE IF NOT EXISTS imported_orders (
+ id INTEGER PRIMARY KEY, platform TEXT NOT NULL, external_id TEXT NOT NULL,
+ amount REAL NOT NULL CHECK(amount >= 0), currency TEXT NOT NULL DEFAULT 'USD',
+ status TEXT NOT NULL, occurred_at TEXT NOT NULL, imported_at TEXT NOT NULL,
+ UNIQUE(platform, external_id)
+);
 """
 
 def connect():
