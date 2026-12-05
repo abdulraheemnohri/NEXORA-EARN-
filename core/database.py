@@ -111,6 +111,31 @@ CREATE TABLE IF NOT EXISTS customer_feedback (
  rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), feedback TEXT NOT NULL,
  segment TEXT DEFAULT '', created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS growth_launches (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, product TEXT NOT NULL, audience TEXT DEFAULT '',
+ offer TEXT DEFAULT '', launch_date TEXT DEFAULT '', checklist TEXT NOT NULL DEFAULT '',
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS growth_leads (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, contact TEXT DEFAULT '', source TEXT DEFAULT '',
+ interest TEXT DEFAULT '', consent INTEGER NOT NULL DEFAULT 0, stage TEXT NOT NULL DEFAULT 'new',
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS growth_email_drafts (
+ id INTEGER PRIMARY KEY, subject TEXT NOT NULL, body TEXT NOT NULL, audience TEXT DEFAULT '',
+ launch_id INTEGER REFERENCES growth_launches(id) ON DELETE SET NULL,
+ status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS growth_tickets (
+ id INTEGER PRIMARY KEY, subject TEXT NOT NULL, description TEXT NOT NULL, customer_ref TEXT DEFAULT '',
+ priority TEXT NOT NULL DEFAULT 'normal', status TEXT NOT NULL DEFAULT 'open',
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS growth_channels (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, cost TEXT NOT NULL DEFAULT 'unknown',
+ notes TEXT DEFAULT '', created_at TEXT NOT NULL
+);
 """
 
 @contextmanager
