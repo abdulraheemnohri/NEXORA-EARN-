@@ -24,7 +24,6 @@ class StorefrontTests(unittest.TestCase):
         self.data_patch = patch.object(database, "DATA", self.root)
         self.db_patch.start()
         self.data_patch.start()
-        self.storefront_path_patch = patch("pathlib.Path.resolve", autospec=True)
         # Use the real workspace path by redirecting the module's Path reference.
         self.path_patch = patch("modules.storefront.Path", Path)
         self.path_patch.start()
