@@ -113,7 +113,7 @@ def now():
 def summary():
     with connect() as db:
         def total(kind):
-            row = db.execute("SELECT COALESCE(SUM(amount),0) AS n FROM transactions WHERE kind=?", (kind,)).fetchone()
+            row = db.execute("SELECT COALESCE(SUM(amount),0) AS n FROM transactions WHERE kind=? AND currency='PKR'", (kind,)).fetchone()
             return round(float(row["n"]), 2)
         return {
             "products": db.execute("SELECT COUNT(*) FROM products").fetchone()[0],
