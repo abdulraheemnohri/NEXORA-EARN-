@@ -16,7 +16,10 @@ Local-first autonomous online business workbench for Windows 10/11. See the setu
 - Windows launch scripts and CI tests.
 
 ## Planned modules
-Digital product factory, storefront listing drafts, CSV order import with duplicate protection, freelance lead pipeline, proposal drafts, project delivery checklists, SEO keyword workspace, content drafts, campaign calendar and performance metrics, multi-currency finance ledger, donation campaign tracking, CSV exports, reconciliation reports, verified local backups, restore with pre-restore safety snapshot, security diagnostics, allowlisted automation scheduler, execution history, Windows sign-in startup scripts optional loopback-only Ollama AI draft generation, evidence-backed opportunity scoring, competitor snapshots, customer feedback records, profitability scenarios and CSV research export.
+Digital product factory, storefront listing drafts, CSV order import with duplicate protection, freelance lead pipeline, proposal drafts, project delivery checklists, SEO keyword workspace, content drafts, campaign calendar and performance metrics, multi-currency finance ledger, donation campaign tracking, CSV exports, reconciliation reports, verified local backups, restore with pre-restore safety snapshot, security diagnostics, allowlisted automation scheduler, execution history, Windows sign-in startup scripts optional loopback-only Ollama AI draft generation, evidence-backed opportunity scoring, competitor snapshots, customer feedback records, profitability scenarios, CSV research export, launch readiness checklists, lead capture and funnel reporting, email campaign drafts, support tickets and a user-managed distribution directory.
+
+## Sales & Growth Engine
+See [docs/SALES-GROWTH.md](docs/SALES-GROWTH.md). Leads and customer support records remain local; email and launch content are drafts only. Channel cost labels are user-entered and must be checked before use.
 
 ## Safety and realistic expectations
 No income is guaranteed. Third-party selling and payout services require the user's own account, identity verification, internet access and compliance with their terms. Never store banking passwords, card data or OTPs in this app. No autonomous spending, money transfers, spam or fake engagement.
