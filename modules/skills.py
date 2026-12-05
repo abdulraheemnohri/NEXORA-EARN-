@@ -43,7 +43,7 @@ def _number(inputs,key):
 
 def _launch(i):
  name=_s(i,"product_name",120,True);aud=_s(i,"audience",300,True);problem=_s(i,"problem",500,True);offer=_s(i,"offer",500,True);channel=_s(i,"channel",120,True)
- return {"title":"Launch plan: "+name,"draft":f"## Product\\n{name}\\n\\n## Audience\\n{aud}\\n\\n## Problem\\n{problem}\\n\\n## Offer\\n{offer}\\n\\n## Initial channel\\n{channel}\\n\\n## Launch checklist\\n- Validate the problem with real potential customers\\n- Check competitor offers and pricing\\n- Confirm product works and package is tested\\n- Prepare honest product page and screenshots\\n- Review privacy, license and refund terms\\n- Set a measurable launch goal\\n- Publish only after manual approval\\n- Track feedback and improve"} 
+ return {"title":"Launch plan: "+name,"draft":f"## Product\n{name}\n\n## Audience\n{aud}\n\n## Problem\n{problem}\n\n## Offer\n{offer}\n\n## Initial channel\n{channel}\n\n## Launch checklist\n- Validate the problem with real potential customers\n- Check competitor offers and pricing\n- Confirm product works and package is tested\n- Prepare honest product page and screenshots\n- Review privacy, license and refund terms\n- Set a measurable launch goal\n- Publish only after manual approval\n- Track feedback and improve"} 
 def _seo(i):
  page=_s(i,"page_name",160,True);aud=_s(i,"audience",250,True);keywords=_s(i,"keywords",300);benefit=_s(i,"benefit",300,True)
  title=(page+" | "+benefit)[:60]
@@ -51,7 +51,7 @@ def _seo(i):
  return {"title":"SEO draft: "+page,"meta_title":title,"meta_description":description,"keywords":keywords,"review_notes":"Check accuracy, search intent and character lengths. Do not add unsupported claims or keyword stuffing."}
 def _proposal(i):
  client=_s(i,"client",160,True);project=_s(i,"project",200,True);scope=_s(i,"scope",1500,True);deliverables=_s(i,"deliverables",1200,True);timeline=_s(i,"timeline",120,True);price=_s(i,"price",80,True);currency=_s(i,"currency",8,True).upper()
- return {"title":"Proposal outline: "+project,"draft":f"# Proposal for {client}\\n\\n## Project\\n{project}\\n\\n## Scope\\n{scope}\\n\\n## Deliverables\\n{deliverables}\\n\\n## Timeline\\n{timeline}\\n\\n## Proposed fee\\n{price} {currency}\\n\\n## Acceptance\\nConfirm scope, milestones, payment terms, revision limits and delivery criteria in writing before work begins."}
+ return {"title":"Proposal outline: "+project,"draft":f"# Proposal for {client}\n\n## Project\n{project}\n\n## Scope\n{scope}\n\n## Deliverables\n{deliverables}\n\n## Timeline\n{timeline}\n\n## Proposed fee\n{price} {currency}\n\n## Acceptance\nConfirm scope, milestones, payment terms, revision limits and delivery criteria in writing before work begins."}
 def _pricing(i):
  price=_number(i,"price");cost=_number(i,"unit_cost");fixed=_number(i,"fixed_cost");units=_number(i,"expected_units")
  margin=price-cost
