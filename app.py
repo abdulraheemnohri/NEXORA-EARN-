@@ -8,7 +8,8 @@ from modules.storefront import create_listing, list_listings, approve_listing, i
 from modules.freelance import (create_lead, list_leads, update_lead_status, create_proposal, list_proposals, create_project, get_project, list_projects, update_project_task, update_project_status)
 from modules.marketing import (add_keyword, list_keywords, create_content, list_content, update_content_status, create_campaign, list_campaigns, update_campaign_status, record_campaign_metrics)
 from modules.finance import (create_transaction, list_transactions, create_donation_campaign, list_donation_campaigns, update_donation_campaign, report_by_currency, monthly_report, reconciliation_report, export_transactions_csv)
-from modules.backup import create_backup, list_backups, restore_backup, security_report\nfrom modules.scheduler import create_job, list_jobs, list_runs, set_job_status, run_due, start as start_scheduler, stop as stop_scheduler
+from modules.backup import create_backup, list_backups, restore_backup, security_report
+from modules.scheduler import create_job, list_jobs, list_runs, set_job_status, run_due, start as start_scheduler, stop as stop_scheduler
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
@@ -163,6 +164,10 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     initialize()
+    start_scheduler()
     print(f"NEXORA EARN running locally: http://{HOST}:{PORT}")
     print("Press Ctrl+C to stop. Local-only server; do not expose this port to the internet.")
-    try:\n        ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()\n    finally:\n        stop_scheduler()
+    try:
+        ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
+    finally:
+        stop_scheduler()
