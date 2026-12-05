@@ -6,6 +6,7 @@ import csv
 import io
 import json
 import re
+from pathlib import Path
 from datetime import datetime, timezone
 
 from core.database import connect, now, record_event
@@ -33,7 +34,6 @@ def create_listing(product_slug, platform, price, currency="USD", title="", desc
         product = db.execute("SELECT name,description FROM products WHERE lower(replace(name,' ','-'))=? OR id=(SELECT id FROM products WHERE id=?)",
                              (product_slug, -1)).fetchone()
         # Product workspace manifest is authoritative for slug; verify it in the local workspace.
-        from pathlib import Path
         manifest_path = Path(__file__).resolve().parents[1] / "products" / product_slug / "product.json"
         if not manifest_path.exists():
             raise FileNotFoundError("Product workspace not found.")
