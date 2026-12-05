@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 
 from core.database import connect, now, record_event
 
+ROOT = Path(__file__).resolve().parents[1]
+
 def _slug(value):
     return re.sub(r"[^a-z0-9-]+", "-", value.lower()).strip("-")[:64]
 
@@ -32,7 +34,7 @@ def create_listing(product_slug, platform, price, currency="USD", title="", desc
         raise ValueError("Currency must be a 3-letter code.")
     with connect() as db:
         # Product workspace manifest is authoritative for slug; verify it in the local workspace.
-        manifest_path = Path(__file__).resolve().parents[1] / "products" / product_slug / "product.json"
+        manifest_path = ROOT / "products" / product_slug / "product.json"
         if not manifest_path.exists():
             raise FileNotFoundError("Product workspace not found.")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
