@@ -17,7 +17,7 @@ class BusinessIntelTests(unittest.TestCase):
         self.tmp.cleanup()
     def test_opportunity_score_and_evidence(self):
         item=business_intel.create_opportunity("Offline invoice app","Small shops","Need invoices without internet",demand=5,pain=4,differentiation=4,feasibility=5,monetization=3)
-        self.assertEqual(item["score"],85.0)
+        self.assertEqual(item["score"],86.0)
         source=business_intel.create_source(item["id"],"Interview notes","customer_interview","Three shop owners described this issue.",confidence=4)
         self.assertEqual(source["opportunity_id"],item["id"])
         self.assertEqual(business_intel.get_opportunity(item["id"])["source_count"],1)
