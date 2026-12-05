@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 import json
 from core.database import initialize, summary, recent_activity, record_product, record_event
 from modules.product_factory import create_product, list_products, package_product
+from modules.storefront import create_listing, list_listings, approve_listing, import_orders_csv
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
@@ -28,13 +29,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"summary": summary(), "activity": recent_activity()})
         if path == "/api/products":
             return self._json(200, {"products": list_products()})
+        if path == "/api/storefront/listings":
+            return self._json(200, {"listings": list_listings()})
         if path in ("/", "/index.html"):
             return self._send(200, (ROOT / "dashboard" / "index.html").read_text(encoding="utf-8"))
         return self._send(404, "Not found")
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/api/products", "/api/products/package"):
+        if path not in ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders"):
             return self._send(404, "Not found")
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -47,6 +50,17 @@ class Handler(BaseHTTPRequestHandler):
                 manifest = create_product(body.get("name", ""), body.get("category", "utility"), body.get("description", ""))
                 record_product(manifest)
                 return self._json(201, {"product": manifest})
+            if path == "/api/storefront/listings":
+                listing = create_listing(body.get("product_slug", ""), body.get("platform", "manual"),
+                                          body.get("price", 0), body.get("currency", "USD"),
+                                          body.get("title", ""), body.get("description", ""))
+                return self._json(201, {"listing": listing})
+            if path == "/api/storefront/approve":
+                listing = approve_listing(int(body.get("id", 0)))
+                return self._json(200, {"listing": listing, "external_publish": False})
+            if path == "/api/storefront/import-orders":
+                result = import_orders_csv(body.get("csv", ""), body.get("platform", "manual"))
+                return self._json(200, result)
             relative = package_product(body.get("slug", ""))
             record_event("product.packaged", relative)
             return self._json(200, {"package": relative, "status": "draft"})
