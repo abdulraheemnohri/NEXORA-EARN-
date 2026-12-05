@@ -60,6 +60,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"backups": list_backups()})
         if path == "/api/system/security":
             return self._json(200, security_report())
+        if path == "/api/automation/jobs":
+            return self._json(200, {"jobs": list_jobs()})
+        if path == "/api/automation/runs":
+            return self._json(200, {"runs": list_runs()})
         if path.startswith("/api/freelance/projects/"):
             try:
                 project_id = int(path.rsplit("/", 1)[1])
@@ -134,6 +138,13 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/marketing/metrics":
                 item = record_campaign_metrics(int(body.get("campaign_id", 0)), body.get("impressions", 0), body.get("clicks", 0), body.get("conversions", 0), body.get("spend", 0), body.get("revenue", 0), body.get("notes", ""))
                 return self._json(201, {"metrics": item})
+            if path == "/api/automation/jobs":
+                job = create_job(body.get("name", ""), body.get("job_type", ""), body.get("interval_seconds", 86400), body.get("first_run_at", ""))
+                return self._json(201, {"job": job})
+            if path == "/api/automation/jobs/status":
+                return self._json(200, {"job": set_job_status(int(body.get("id", 0)), body.get("status", ""))})
+            if path == "/api/automation/run-due":
+                return self._json(200, {"runs": run_due()})
             if path == "/api/system/backups":
                 return self._json(201, {"backup": create_backup(body.get("label", "manual"))})
             if path == "/api/system/backups/restore":
