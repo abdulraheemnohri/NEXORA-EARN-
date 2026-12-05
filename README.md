@@ -1,1 +1,27 @@
-# NEXORA-EARN-
+# NEXORA EARN
+
+Local-first autonomous online business workbench for Windows 10/11. See the setup, architecture, earning engines, security rules and development instructions below.
+
+## Quick start
+1. Install Python 3.11+ and enable Add Python to PATH.
+2. Run install.bat.
+3. Run start.bat and open http://127.0.0.1:8765.
+4. Core application uses only the Python standard library and SQLite; no Docker or paid hosting.
+
+## Current foundation
+- Local-only dashboard and SQLite database.
+- Product and freelance lead counters.
+- Revenue ledger categories for sales, fees, refunds, expenses, payouts and donations.
+- Safe-mode policy: generated work remains draft; publishing and financial actions require approval.
+- Windows launch scripts and CI tests.
+
+## Planned modules
+Digital product factory, storefront connectors, SEO/marketing studio, freelance CRM, donation/support manager, financial reconciliation, scheduler, backups, audit tools and optional local AI.
+
+## Safety and realistic expectations
+No income is guaranteed. Third-party selling and payout services require the user's own account, identity verification, internet access and compliance with their terms. Never store banking passwords, card data or OTPs in this app. No autonomous spending, money transfers, spam or fake engagement.
+
+## Tests
+Run: `py -m unittest discover -s tests -v`
+
+All business data stays local by default. Online integrations will be opt-in and use documented platform APIs where available.
