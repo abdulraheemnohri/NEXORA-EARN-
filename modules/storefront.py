@@ -31,8 +31,6 @@ def create_listing(product_slug, platform, price, currency="USD", title="", desc
     if not re.fullmatch(r"[A-Z]{3}", currency):
         raise ValueError("Currency must be a 3-letter code.")
     with connect() as db:
-        product = db.execute("SELECT name,description FROM products WHERE lower(replace(name,' ','-'))=? OR id=(SELECT id FROM products WHERE id=?)",
-                             (product_slug, -1)).fetchone()
         # Product workspace manifest is authoritative for slug; verify it in the local workspace.
         manifest_path = Path(__file__).resolve().parents[1] / "products" / product_slug / "product.json"
         if not manifest_path.exists():
@@ -49,7 +47,7 @@ def create_listing(product_slug, platform, price, currency="USD", title="", desc
         listing_id = cur.lastrowid
         db.execute("INSERT INTO audit_log(event,detail,created_at) VALUES(?,?,?)",
                    ("storefront.listing_created", f"{platform}:{product_slug}", now()))
-        return get_listing(listing_id)
+    return get_listing(listing_id)
 
 def get_listing(listing_id):
     with connect() as db:
