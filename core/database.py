@@ -65,3 +65,15 @@ def recent_activity(limit=12):
     with connect() as db:
         rows = db.execute("SELECT event,detail,created_at FROM audit_log ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
         return [dict(r) for r in rows]
+
+
+def record_product(manifest):
+    with connect() as db:
+        db.execute("INSERT INTO products(name,category,status,description,created_at) VALUES(?,?,?,?,?)",
+                   (manifest["name"], manifest["category"], "draft", manifest.get("description",""), manifest["created_at"]))
+        db.execute("INSERT INTO audit_log(event,detail,created_at) VALUES(?,?,?)",
+                   ("product.created", manifest["name"], now()))
+
+def record_event(event, detail=""):
+    with connect() as db:
+        db.execute("INSERT INTO audit_log(event,detail,created_at) VALUES(?,?,?)", (event, detail, now()))
