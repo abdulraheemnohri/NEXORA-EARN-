@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS products (
 );
 CREATE TABLE IF NOT EXISTS leads (
  id INTEGER PRIMARY KEY, name TEXT NOT NULL, source TEXT DEFAULT '', service TEXT DEFAULT '',
- status TEXT NOT NULL DEFAULT 'new', notes TEXT DEFAULT '', created_at TEXT NOT NULL
+ status TEXT NOT NULL DEFAULT 'new', notes TEXT DEFAULT '', created_at TEXT NOT NULL,
+ contact TEXT DEFAULT '', updated_at TEXT
 );
 CREATE TABLE IF NOT EXISTS transactions (
  id INTEGER PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('sale','fee','refund','expense','payout','donation')),
@@ -40,6 +41,22 @@ CREATE TABLE IF NOT EXISTS imported_orders (
  status TEXT NOT NULL, occurred_at TEXT NOT NULL, imported_at TEXT NOT NULL,
  UNIQUE(platform, external_id)
 );
+CREATE TABLE IF NOT EXISTS freelance_proposals (
+ id INTEGER PRIMARY KEY, lead_id INTEGER NOT NULL REFERENCES leads(id),
+ title TEXT NOT NULL, scope TEXT NOT NULL, price REAL NOT NULL CHECK(price >= 0),
+ currency TEXT NOT NULL, timeline TEXT DEFAULT '', terms TEXT DEFAULT '',
+ status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS freelance_projects (
+ id INTEGER PRIMARY KEY, lead_id INTEGER NOT NULL REFERENCES leads(id),
+ name TEXT NOT NULL, description TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'planned',
+ currency TEXT NOT NULL DEFAULT 'PKR', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS project_tasks (
+ id INTEGER PRIMARY KEY, project_id INTEGER NOT NULL REFERENCES freelance_projects(id) ON DELETE CASCADE,
+ title TEXT NOT NULL, category TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'todo',
+ created_at TEXT NOT NULL, updated_at TEXT
+);
 """
 
 @contextmanager
@@ -59,6 +76,12 @@ def connect():
 def initialize():
     with connect() as db:
         db.executescript(SCHEMA)
+        # Backward-compatible schema migration for databases created by earlier builds.
+        lead_columns = {row["name"] for row in db.execute("PRAGMA table_info(leads)").fetchall()}
+        if "contact" not in lead_columns:
+            db.execute("ALTER TABLE leads ADD COLUMN contact TEXT DEFAULT ''")
+        if "updated_at" not in lead_columns:
+            db.execute("ALTER TABLE leads ADD COLUMN updated_at TEXT")
         db.execute("INSERT INTO audit_log(event,detail,created_at) VALUES(?,?,?)",
                    ("system.startup", "Local database initialized", now()))
 
