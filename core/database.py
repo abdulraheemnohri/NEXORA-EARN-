@@ -71,6 +71,18 @@ CREATE TABLE IF NOT EXISTS marketing_content (
 CREATE TABLE IF NOT EXISTS marketing_campaigns (
  id INTEGER PRIMARY KEY, name TEXT NOT NULL, channel TEXT NOT NULL, objective TEXT DEFAULT '', start_date TEXT DEFAULT '', end_date TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS automation_jobs (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, job_type TEXT NOT NULL,
+ interval_seconds INTEGER NOT NULL, next_run_at TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT 'active', payload TEXT NOT NULL DEFAULT '{}',
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL, last_run_at TEXT
+);
+CREATE TABLE IF NOT EXISTS automation_runs (
+ id INTEGER PRIMARY KEY, job_id INTEGER NOT NULL REFERENCES automation_jobs(id) ON DELETE CASCADE,
+ status TEXT NOT NULL, message TEXT NOT NULL DEFAULT '', started_at TEXT NOT NULL,
+ finished_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS campaign_metrics (
  id INTEGER PRIMARY KEY, campaign_id INTEGER NOT NULL REFERENCES marketing_campaigns(id) ON DELETE CASCADE,
  impressions INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0, conversions INTEGER NOT NULL DEFAULT 0,
