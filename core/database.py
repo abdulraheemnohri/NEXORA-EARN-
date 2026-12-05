@@ -155,3 +155,27 @@ def record_product(manifest):
 def record_event(event, detail=""):
     with connect() as db:
         db.execute("INSERT INTO audit_log(event,detail,created_at) VALUES(?,?,?)", (event, detail, now()))
+CREATE TABLE IF NOT EXISTS research_opportunities (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, customer TEXT NOT NULL, problem TEXT NOT NULL,
+ solution TEXT DEFAULT '', currency TEXT NOT NULL DEFAULT 'PKR', target_price REAL NOT NULL DEFAULT 0,
+ demand INTEGER NOT NULL, pain INTEGER NOT NULL, differentiation INTEGER NOT NULL,
+ feasibility INTEGER NOT NULL, monetization INTEGER NOT NULL, score REAL NOT NULL,
+ notes TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'research',
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS research_sources (
+ id INTEGER PRIMARY KEY, opportunity_id INTEGER NOT NULL REFERENCES research_opportunities(id) ON DELETE CASCADE,
+ title TEXT NOT NULL, source_type TEXT NOT NULL, observation TEXT NOT NULL, url TEXT DEFAULT '',
+ confidence INTEGER NOT NULL DEFAULT 3, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS competitor_profiles (
+ id INTEGER PRIMARY KEY, opportunity_id INTEGER NOT NULL REFERENCES research_opportunities(id) ON DELETE CASCADE,
+ name TEXT NOT NULL, offer TEXT DEFAULT '', price REAL NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'PKR',
+ strengths TEXT DEFAULT '', gaps TEXT DEFAULT '', source_url TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS customer_feedback (
+ id INTEGER PRIMARY KEY, opportunity_id INTEGER NOT NULL REFERENCES research_opportunities(id) ON DELETE CASCADE,
+ rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), feedback TEXT NOT NULL,
+ segment TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+
