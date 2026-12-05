@@ -14,6 +14,7 @@ from modules.scheduler import create_job, list_jobs, list_runs, set_job_status, 
 from modules.local_ai import status as local_ai_status, generate as local_ai_generate
 from modules.business_intel import (create_opportunity, list_opportunities, create_source, list_sources, create_competitor, list_competitors, create_feedback, list_feedback, profitability, export_report_csv)
 from modules.web_builder import create_website, list_websites, package_website, SITES as WEBSITE_ROOT
+from modules.marketplace import (create_release, approve_release, list_releases, create_purchase, list_purchases, issue_license, verify_license, set_license_status, list_licenses, prepare_download, download_stats, add_market_channel, list_market_channels)
 from modules.growth import (create_launch, list_launches, set_checklist_item, capture_lead, list_leads as list_growth_leads, set_lead_stage, funnel_report, create_email_draft, list_email_drafts, create_ticket, list_tickets, set_ticket_status, add_channel, list_channels)
 
 ROOT = Path(__file__).parent
@@ -25,6 +26,16 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _send_bytes(self, status, data, content_type, filename):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Content-Disposition", 'attachment; filename="'+filename.replace('"','')+'"')
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -52,6 +63,23 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, "Not found")
             content_type = mimetypes.guess_type(str(file_path))[0] or "application/octet-stream"
             return self._send(200, file_path.read_text(encoding="utf-8"), content_type + "; charset=utf-8")
+        if path == "/api/marketplace/releases":
+            return self._json(200, {"releases": list_releases()})
+        if path == "/api/marketplace/purchases":
+            return self._json(200, {"purchases": list_purchases()})
+        if path == "/api/marketplace/licenses":
+            return self._json(200, {"licenses": list_licenses()})
+        if path == "/api/marketplace/channels":
+            return self._json(200, {"channels": list_market_channels()})
+        if path == "/api/marketplace/downloads":
+            return self._json(200, {"downloads": download_stats()})
+        if path.startswith("/downloads/"):
+            slug=unquote(path.rsplit("/",1)[-1])
+            try:
+                download=prepare_download(slug)
+                return self._send_bytes(200,download["path"].read_bytes(),"application/zip",download["filename"])
+            except (ValueError,FileNotFoundError) as exc:
+                return self._json(404,{"error":str(exc)})
         if path == "/api/products":
             return self._json(200, {"products": list_products()})
         if path == "/api/storefront/listings":
@@ -119,7 +147,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status", "/api/marketing/keywords", "/api/marketing/content", "/api/marketing/content/status", "/api/marketing/campaigns", "/api/marketing/campaigns/status", "/api/marketing/metrics", "/api/finance/transactions", "/api/finance/donations", "/api/finance/donations/status", "/api/system/backups", "/api/system/backups/restore", "/api/automation/jobs", "/api/automation/jobs/status", "/api/automation/run-due", "/api/ai/generate", "/api/intel/opportunities", "/api/intel/sources", "/api/intel/competitors", "/api/intel/feedback", "/api/intel/profitability", "/api/growth/launches", "/api/growth/launches/checklist", "/api/growth/leads", "/api/growth/leads/stage", "/api/growth/emails", "/api/growth/tickets", "/api/growth/tickets/status", "/api/growth/channels", "/api/websites", "/api/websites/package")
+        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status", "/api/marketing/keywords", "/api/marketing/content", "/api/marketing/content/status", "/api/marketing/campaigns", "/api/marketing/campaigns/status", "/api/marketing/metrics", "/api/finance/transactions", "/api/finance/donations", "/api/finance/donations/status", "/api/system/backups", "/api/system/backups/restore", "/api/automation/jobs", "/api/automation/jobs/status", "/api/automation/run-due", "/api/ai/generate", "/api/intel/opportunities", "/api/intel/sources", "/api/intel/competitors", "/api/intel/feedback", "/api/intel/profitability", "/api/growth/launches", "/api/growth/launches/checklist", "/api/growth/leads", "/api/growth/leads/stage", "/api/growth/emails", "/api/growth/tickets", "/api/growth/tickets/status", "/api/growth/channels", "/api/websites", "/api/websites/package", "/api/marketplace/releases", "/api/marketplace/releases/approve", "/api/marketplace/purchases", "/api/marketplace/licenses", "/api/marketplace/licenses/verify", "/api/marketplace/licenses/status", "/api/marketplace/channels")
         if path not in allowed:
             return self._send(404, "Not found")
         try:
@@ -129,6 +157,23 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length).decode("utf-8"))
             if not isinstance(body, dict):
                 return self._json(400, {"error": "JSON object required."})
+            if path == "/api/marketplace/releases":
+                release=create_release(body.get("product_slug",""),body.get("version",""),body.get("notes",""),False)
+                return self._json(201,{"release":release,"public_release":False})
+            if path == "/api/marketplace/releases/approve":
+                return self._json(200,{"release":approve_release(body.get("id",0)),"published":False})
+            if path == "/api/marketplace/purchases":
+                purchase=create_purchase(body.get("product_slug",""),body.get("buyer_ref",""),body.get("order_ref",""),body.get("amount",0),body.get("currency","PKR"),body.get("status","pending"))
+                return self._json(201,{"purchase":purchase,"payment_processed":False})
+            if path == "/api/marketplace/licenses":
+                license_record=issue_license(body.get("product_slug",""),body.get("purchase_id"),body.get("expires_at",""))
+                return self._json(201,{"license":license_record,"store_key_securely":True})
+            if path == "/api/marketplace/licenses/verify":
+                return self._json(200,verify_license(body.get("product_slug",""),body.get("license_key","")))
+            if path == "/api/marketplace/licenses/status":
+                return self._json(200,{"license":set_license_status(body.get("id",0),body.get("status",""))})
+            if path == "/api/marketplace/channels":
+                return self._json(201,{"channel":add_market_channel(body.get("name",""),body.get("url",""),body.get("cost","unknown"),body.get("notes",""))})
             if path == "/api/websites":
                 website = create_website(body.get("name", ""), body.get("tagline", ""), body.get("description", ""), body.get("features", ""), body.get("call_to_action", "Get started"), body.get("cta_url", ""), body.get("contact", ""), body.get("keywords", ""), body.get("canonical_url", ""))
                 return self._json(201, {"website": website, "published": False, "preview_url": "/websites/" + website["slug"] + "/"})
