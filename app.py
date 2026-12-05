@@ -5,7 +5,7 @@ import json
 from core.database import initialize, summary, recent_activity, record_product, record_event
 from modules.product_factory import create_product, list_products, package_product
 from modules.storefront import create_listing, list_listings, approve_listing, import_orders_csv
-from modules.freelance import (create_lead, list_leads, update_lead_status, create_proposal, list_proposals, create_project, list_projects, update_project_task, update_project_status)
+from modules.freelance import (create_lead, list_leads, update_lead_status, create_proposal, list_proposals, create_project, get_project, list_projects, update_project_task, update_project_status)
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
@@ -38,6 +38,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"proposals": list_proposals()})
         if path == "/api/freelance/projects":
             return self._json(200, {"projects": list_projects()})
+        if path.startswith("/api/freelance/projects/"):
+            try:
+                project_id = int(path.rsplit("/", 1)[1])
+            except ValueError:
+                return self._json(400, {"error": "Invalid project ID."})
+            project = get_project(project_id)
+            return self._json(200, {"project": project}) if project else self._json(404, {"error": "Project not found."})
         if path in ("/", "/index.html"):
             return self._send(200, (ROOT / "dashboard" / "index.html").read_text(encoding="utf-8"))
         return self._send(404, "Not found")
