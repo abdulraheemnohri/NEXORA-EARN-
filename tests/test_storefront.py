@@ -25,14 +25,12 @@ class StorefrontTests(unittest.TestCase):
         self.db_patch.start()
         self.data_patch.start()
         # Use the real workspace path by redirecting the module's Path reference.
-        self.path_patch = patch("modules.storefront.Path", Path)
-        self.path_patch.start()
         database.initialize()
         with database.connect() as db:
             db.execute("INSERT INTO products(name,category,status,description,created_at) VALUES(?,?,?,?,?)",
                        ("Sample Tool", "utility", "draft", "A useful tool", database.now()))
         # The implementation locates products beside the module; patch its resolved root.
-        self.root_patch = patch("modules.storefront.Path.resolve", return_value=self.root / "modules" / "storefront.py")
+        self.root_patch = patch("modules.storefront.ROOT", self.root)
         self.root_patch.start()
 
     def tearDown(self):
