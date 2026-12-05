@@ -1,0 +1,67 @@
+import sqlite3
+from pathlib import Path
+from datetime import datetime, timezone
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+DB = DATA / "nexora.db"
+
+SCHEMA = """
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS products (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'utility',
+ status TEXT NOT NULL DEFAULT 'idea', description TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS leads (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, source TEXT DEFAULT '', service TEXT DEFAULT '',
+ status TEXT NOT NULL DEFAULT 'new', notes TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS transactions (
+ id INTEGER PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('sale','fee','refund','expense','payout','donation')),
+ amount REAL NOT NULL CHECK(amount >= 0), currency TEXT NOT NULL DEFAULT 'PKR',
+ reference TEXT DEFAULT '', notes TEXT DEFAULT '', occurred_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tasks (
+ id INTEGER PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft',
+ requires_approval INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS audit_log (
+ id INTEGER PRIMARY KEY, event TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+);
+"""
+
+def connect():
+    DATA.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(DB)
+    db.row_factory = sqlite3.Row
+    return db
+
+def initialize():
+    with connect() as db:
+        db.executescript(SCHEMA)
+        db.execute("INSERT INTO audit_log(event,detail,created_at) VALUES(?,?,?)",
+                   ("system.startup", "Local database initialized", now()))
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+def summary():
+    with connect() as db:
+        def total(kind):
+            row = db.execute("SELECT COALESCE(SUM(amount),0) AS n FROM transactions WHERE kind=?", (kind,)).fetchone()
+            return round(float(row["n"]), 2)
+        return {
+            "products": db.execute("SELECT COUNT(*) FROM products").fetchone()[0],
+            "leads": db.execute("SELECT COUNT(*) FROM leads").fetchone()[0],
+            "gross_sales": total("sale"),
+            "donations": total("donation"),
+            "fees": total("fee"),
+            "refunds": total("refund"),
+            "expenses": total("expense"),
+            "payouts": total("payout"),
+            "net_before_payout": round(total("sale")+total("donation")-total("fee")-total("refund")-total("expense"),2)
+        }
+
+def recent_activity(limit=12):
+    with connect() as db:
+        rows = db.execute("SELECT event,detail,created_at FROM audit_log ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        return [dict(r) for r in rows]
