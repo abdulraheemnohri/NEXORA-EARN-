@@ -11,12 +11,12 @@ Local-first autonomous online business workbench for Windows 10/11. See the setu
 ## Current foundation
 - Local-only dashboard and SQLite database.
 - Product and freelance lead counters.
-- Revenue ledger categories for sales, fees, refunds, expenses, payouts and donations.
+- Revenue ledger for sales, fees, refunds, expenses, payouts and donations; currency-separated reports and donation campaign tracking.
 - Safe-mode policy: generated work remains draft; publishing and financial actions require approval.
 - Windows launch scripts and CI tests.
 
 ## Planned modules
-Digital product factory, storefront listing drafts, CSV order import with duplicate protection, freelance lead pipeline, proposal drafts, project delivery checklists, SEO keyword workspace, content drafts, campaign calendar and performance metrics, donation/support manager, financial reconciliation, scheduler, backups, audit tools and optional local AI.
+Digital product factory, storefront listing drafts, CSV order import with duplicate protection, freelance lead pipeline, proposal drafts, project delivery checklists, SEO keyword workspace, content drafts, campaign calendar and performance metrics, multi-currency finance ledger, donation campaign tracking, CSV exports, reconciliation reports, scheduler, backups, audit tools and optional local AI.
 
 ## Safety and realistic expectations
 No income is guaranteed. Third-party selling and payout services require the user's own account, identity verification, internet access and compliance with their terms. Never store banking passwords, card data or OTPs in this app. No autonomous spending, money transfers, spam or fake engagement.
