@@ -12,6 +12,7 @@ from modules.backup import create_backup, list_backups, restore_backup, security
 from modules.scheduler import create_job, list_jobs, list_runs, set_job_status, run_due, start as start_scheduler, stop as stop_scheduler
 from modules.local_ai import status as local_ai_status, generate as local_ai_generate
 from modules.business_intel import (create_opportunity, list_opportunities, create_source, list_sources, create_competitor, list_competitors, create_feedback, list_feedback, profitability, export_report_csv)
+from modules.growth import (create_launch, list_launches, set_checklist_item, capture_lead, list_leads as list_growth_leads, set_lead_stage, funnel_report, create_email_draft, list_email_drafts, create_ticket, list_tickets, set_ticket_status, add_channel, list_channels)
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
@@ -72,6 +73,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"feedback": list_feedback()})
         if path == "/api/intel/export.csv":
             return self._send(200, export_report_csv(), "text/csv; charset=utf-8")
+        if path == "/api/growth/launches":
+            return self._json(200, {"launches": list_launches()})
+        if path == "/api/growth/leads":
+            return self._json(200, {"leads": list_growth_leads(), "funnel": funnel_report()})
+        if path == "/api/growth/emails":
+            return self._json(200, {"drafts": list_email_drafts()})
+        if path == "/api/growth/tickets":
+            return self._json(200, {"tickets": list_tickets()})
+        if path == "/api/growth/channels":
+            return self._json(200, {"channels": list_channels()})
         if path == "/api/ai/status":
             return self._json(200, local_ai_status())
         if path == "/api/automation/jobs":
@@ -91,7 +102,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status", "/api/marketing/keywords", "/api/marketing/content", "/api/marketing/content/status", "/api/marketing/campaigns", "/api/marketing/campaigns/status", "/api/marketing/metrics", "/api/finance/transactions", "/api/finance/donations", "/api/finance/donations/status", "/api/system/backups", "/api/system/backups/restore", "/api/automation/jobs", "/api/automation/jobs/status", "/api/automation/run-due", "/api/ai/generate", "/api/intel/opportunities", "/api/intel/sources", "/api/intel/competitors", "/api/intel/feedback", "/api/intel/profitability")
+        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status", "/api/marketing/keywords", "/api/marketing/content", "/api/marketing/content/status", "/api/marketing/campaigns", "/api/marketing/campaigns/status", "/api/marketing/metrics", "/api/finance/transactions", "/api/finance/donations", "/api/finance/donations/status", "/api/system/backups", "/api/system/backups/restore", "/api/automation/jobs", "/api/automation/jobs/status", "/api/automation/run-due", "/api/ai/generate", "/api/intel/opportunities", "/api/intel/sources", "/api/intel/competitors", "/api/intel/feedback", "/api/intel/profitability", "/api/growth/launches", "/api/growth/launches/checklist", "/api/growth/leads", "/api/growth/leads/stage", "/api/growth/emails", "/api/growth/tickets", "/api/growth/tickets/status", "/api/growth/channels")
         if path not in allowed:
             return self._send(404, "Not found")
         try:
@@ -152,6 +163,22 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/marketing/metrics":
                 item = record_campaign_metrics(int(body.get("campaign_id", 0)), body.get("impressions", 0), body.get("clicks", 0), body.get("conversions", 0), body.get("spend", 0), body.get("revenue", 0), body.get("notes", ""))
                 return self._json(201, {"metrics": item})
+            if path == "/api/growth/launches":
+                return self._json(201, {"launch": create_launch(body.get("name", ""), body.get("product", ""), body.get("audience", ""), body.get("offer", ""), body.get("launch_date", "")), "external_publish": False})
+            if path == "/api/growth/launches/checklist":
+                return self._json(200, {"launch": set_checklist_item(body.get("launch_id", 0), body.get("index", -1), body.get("done", False))})
+            if path == "/api/growth/leads":
+                return self._json(201, {"lead": capture_lead(body.get("name", ""), body.get("contact", ""), body.get("source", ""), body.get("interest", ""), body.get("consent", False))})
+            if path == "/api/growth/leads/stage":
+                return self._json(200, {"lead": set_lead_stage(body.get("id", 0), body.get("stage", ""))})
+            if path == "/api/growth/emails":
+                return self._json(201, {"draft": create_email_draft(body.get("subject", ""), body.get("body", ""), body.get("audience", ""), body.get("launch_id")),"sent":False})
+            if path == "/api/growth/tickets":
+                return self._json(201, {"ticket": create_ticket(body.get("subject", ""), body.get("description", ""), body.get("customer_ref", ""), body.get("priority", "normal"))})
+            if path == "/api/growth/tickets/status":
+                return self._json(200, {"ticket": set_ticket_status(body.get("id", 0), body.get("status", ""))})
+            if path == "/api/growth/channels":
+                return self._json(201, {"channel": add_channel(body.get("name", ""), body.get("url", ""), body.get("cost", "unknown"), body.get("notes", ""))})
             if path == "/api/intel/opportunities":
                 item = create_opportunity(body.get("name", ""), body.get("customer", ""), body.get("problem", ""), body.get("solution", ""), body.get("currency", "PKR"), body.get("target_price", 0), body.get("demand", 3), body.get("pain", 3), body.get("differentiation", 3), body.get("feasibility", 3), body.get("monetization", 3), body.get("notes", ""))
                 return self._json(201, {"opportunity": item})
