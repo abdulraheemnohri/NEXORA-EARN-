@@ -41,8 +41,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, "Not found")
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if length < 2 or length > 16384:
-                return self._json(400, {"error": "Request body must be between 2 bytes and 16 KB."})
+            if length < 2 or length > 1_100_000:
+                return self._json(400, {"error": "Request body must be between 2 bytes and 1.1 MB."})
             body = json.loads(self.rfile.read(length).decode("utf-8"))
             if not isinstance(body, dict):
                 return self._json(400, {"error": "JSON object required."})
