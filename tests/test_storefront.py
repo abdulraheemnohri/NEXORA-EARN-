@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from core import database
-from modules import storefront
+from modules import storefront, finance
 
 class StorefrontTests(unittest.TestCase):
     def setUp(self):
@@ -49,7 +49,10 @@ class StorefrontTests(unittest.TestCase):
         second = storefront.import_orders_csv(content, "manual")
         self.assertEqual(first["imported"], 2)
         self.assertEqual(second["duplicates_skipped"], 2)
-        self.assertEqual(database.summary()["gross_sales"], 10.0)
+        # Dashboard headline totals are PKR-only; the detailed ledger preserves USD.
+        self.assertEqual(database.summary()["gross_sales"], 0.0)
+        usd = next(x for x in finance.report_by_currency() if x["currency"] == "USD")
+        self.assertEqual(usd["sale"], 10.0)
 
     def test_invalid_amount_rejected(self):
         with self.assertRaises(ValueError):
