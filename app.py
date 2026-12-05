@@ -6,6 +6,7 @@ from core.database import initialize, summary, recent_activity, record_product, 
 from modules.product_factory import create_product, list_products, package_product
 from modules.storefront import create_listing, list_listings, approve_listing, import_orders_csv
 from modules.freelance import (create_lead, list_leads, update_lead_status, create_proposal, list_proposals, create_project, get_project, list_projects, update_project_task, update_project_status)
+from modules.marketing import (add_keyword, list_keywords, create_content, list_content, update_content_status, create_campaign, list_campaigns, update_campaign_status, record_campaign_metrics)
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
@@ -38,6 +39,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"proposals": list_proposals()})
         if path == "/api/freelance/projects":
             return self._json(200, {"projects": list_projects()})
+        if path == "/api/marketing/keywords":
+            return self._json(200, {"keywords": list_keywords()})
+        if path == "/api/marketing/content":
+            return self._json(200, {"content": list_content()})
+        if path == "/api/marketing/campaigns":
+            return self._json(200, {"campaigns": list_campaigns()})
         if path.startswith("/api/freelance/projects/"):
             try:
                 project_id = int(path.rsplit("/", 1)[1])
@@ -51,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status")
+        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status", "/api/marketing/keywords", "/api/marketing/content", "/api/marketing/content/status", "/api/marketing/campaigns", "/api/marketing/campaigns/status", "/api/marketing/metrics")
         if path not in allowed:
             return self._send(404, "Not found")
         try:
@@ -94,6 +101,24 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/freelance/tasks/status":
                 project = update_project_task(int(body.get("id", 0)), body.get("status", ""))
                 return self._json(200, {"project": project})
+            if path == "/api/marketing/keywords":
+                item = add_keyword(body.get("keyword", ""), body.get("intent", "informational"), body.get("notes", ""), body.get("target_url", ""))
+                return self._json(201, {"keyword": item})
+            if path == "/api/marketing/content":
+                item = create_content(body.get("title", ""), body.get("content_type", "social_post"), body.get("body", ""), body.get("keywords", ""), body.get("channel", "website"))
+                return self._json(201, {"content": item, "published": False})
+            if path == "/api/marketing/content/status":
+                item = update_content_status(int(body.get("id", 0)), body.get("status", ""))
+                return self._json(200, {"content": item, "external_publish": False})
+            if path == "/api/marketing/campaigns":
+                item = create_campaign(body.get("name", ""), body.get("channel", ""), body.get("objective", ""), body.get("start_date", ""), body.get("end_date", ""))
+                return self._json(201, {"campaign": item})
+            if path == "/api/marketing/campaigns/status":
+                item = update_campaign_status(int(body.get("id", 0)), body.get("status", ""))
+                return self._json(200, {"campaign": item})
+            if path == "/api/marketing/metrics":
+                item = record_campaign_metrics(int(body.get("campaign_id", 0)), body.get("impressions", 0), body.get("clicks", 0), body.get("conversions", 0), body.get("spend", 0), body.get("revenue", 0), body.get("notes", ""))
+                return self._json(201, {"metrics": item})
             relative = package_product(body.get("slug", ""))
             record_event("product.packaged", relative)
             return self._json(200, {"package": relative, "status": "draft"})
