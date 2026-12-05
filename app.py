@@ -7,6 +7,7 @@ from modules.product_factory import create_product, list_products, package_produ
 from modules.storefront import create_listing, list_listings, approve_listing, import_orders_csv
 from modules.freelance import (create_lead, list_leads, update_lead_status, create_proposal, list_proposals, create_project, get_project, list_projects, update_project_task, update_project_status)
 from modules.marketing import (add_keyword, list_keywords, create_content, list_content, update_content_status, create_campaign, list_campaigns, update_campaign_status, record_campaign_metrics)
+from modules.finance import (create_transaction, list_transactions, create_donation_campaign, list_donation_campaigns, update_donation_campaign, report_by_currency, monthly_report, reconciliation_report, export_transactions_csv)
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
@@ -45,6 +46,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"content": list_content()})
         if path == "/api/marketing/campaigns":
             return self._json(200, {"campaigns": list_campaigns()})
+        if path == "/api/finance/transactions":
+            return self._json(200, {"transactions": list_transactions()})
+        if path == "/api/finance/reports":
+            return self._json(200, {"by_currency": report_by_currency(), "monthly": monthly_report(), "reconciliation": reconciliation_report()})
+        if path == "/api/finance/donations":
+            return self._json(200, {"campaigns": list_donation_campaigns()})
+        if path == "/api/finance/export.csv":
+            return self._send(200, export_transactions_csv(), "text/csv; charset=utf-8")
         if path.startswith("/api/freelance/projects/"):
             try:
                 project_id = int(path.rsplit("/", 1)[1])
@@ -58,7 +67,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status", "/api/marketing/keywords", "/api/marketing/content", "/api/marketing/content/status", "/api/marketing/campaigns", "/api/marketing/campaigns/status", "/api/marketing/metrics")
+        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status", "/api/marketing/keywords", "/api/marketing/content", "/api/marketing/content/status", "/api/marketing/campaigns", "/api/marketing/campaigns/status", "/api/marketing/metrics", "/api/finance/transactions", "/api/finance/donations", "/api/finance/donations/status")
         if path not in allowed:
             return self._send(404, "Not found")
         try:
@@ -119,6 +128,15 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/marketing/metrics":
                 item = record_campaign_metrics(int(body.get("campaign_id", 0)), body.get("impressions", 0), body.get("clicks", 0), body.get("conversions", 0), body.get("spend", 0), body.get("revenue", 0), body.get("notes", ""))
                 return self._json(201, {"metrics": item})
+            if path == "/api/finance/transactions":
+                item = create_transaction(body.get("kind", ""), body.get("amount", 0), body.get("currency", "PKR"), body.get("reference", ""), body.get("notes", ""), body.get("occurred_at", ""), body.get("campaign_id"))
+                return self._json(201, {"transaction": item})
+            if path == "/api/finance/donations":
+                item = create_donation_campaign(body.get("name", ""), body.get("goal_amount", 0), body.get("currency", "PKR"), body.get("description", ""), body.get("provider", "manual"), body.get("url", ""))
+                return self._json(201, {"campaign": item})
+            if path == "/api/finance/donations/status":
+                item = update_donation_campaign(int(body.get("id", 0)), body.get("status", ""))
+                return self._json(200, {"campaign": item})
             relative = package_product(body.get("slug", ""))
             record_event("product.packaged", relative)
             return self._json(200, {"package": relative, "status": "draft"})
