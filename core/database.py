@@ -57,6 +57,20 @@ CREATE TABLE IF NOT EXISTS project_tasks (
  title TEXT NOT NULL, category TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'todo',
  created_at TEXT NOT NULL, updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS seo_keywords (
+ id INTEGER PRIMARY KEY, keyword TEXT NOT NULL, intent TEXT NOT NULL, notes TEXT DEFAULT '', target_url TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'research', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS marketing_content (
+ id INTEGER PRIMARY KEY, title TEXT NOT NULL, content_type TEXT NOT NULL, body TEXT DEFAULT '', keywords TEXT DEFAULT '', channel TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS marketing_campaigns (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, channel TEXT NOT NULL, objective TEXT DEFAULT '', start_date TEXT DEFAULT '', end_date TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS campaign_metrics (
+ id INTEGER PRIMARY KEY, campaign_id INTEGER NOT NULL REFERENCES marketing_campaigns(id) ON DELETE CASCADE,
+ impressions INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0, conversions INTEGER NOT NULL DEFAULT 0,
+ spend REAL NOT NULL DEFAULT 0, revenue REAL NOT NULL DEFAULT 0, notes TEXT DEFAULT '', recorded_at TEXT NOT NULL
+);
 """
 
 @contextmanager
