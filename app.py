@@ -41,9 +41,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"websites": list_websites()})
         if path.startswith("/websites/"):
             parts = [unquote(x) for x in path.split("/") if x]
-            if len(parts) not in (2, 3) or not re.fullmatch(r"[a-z0-9-]{1,56}", parts[1]):
+            if len(parts) not in (2, 3, 4) or not re.fullmatch(r"[a-z0-9-]{1,56}", parts[1]):
                 return self._send(404, "Not found")
-            relative = parts[2] if len(parts) == 3 else "index.html"
+            relative = (parts[2] + "/" + parts[3]) if len(parts) == 4 else (parts[2] if len(parts) == 3 else "index.html")
             if relative not in ("index.html", "privacy.html", "terms.html", "404.html", "sitemap.xml", "robots.txt", "assets/style.css"):
                 return self._send(404, "Not found")
             base = (WEBSITE_ROOT / parts[1]).resolve()
