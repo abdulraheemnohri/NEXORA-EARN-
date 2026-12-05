@@ -3,6 +3,7 @@ import json
 import os
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 
 DEFAULT_HOST = "http://127.0.0.1:11434"
 MAX_PROMPT = 12000
@@ -16,8 +17,9 @@ TASKS = {
 
 def _host():
     host=os.environ.get("NEXORA_OLLAMA_HOST", DEFAULT_HOST).strip().rstrip("/")
-    if not host.startswith("http://127.0.0.1") and not host.startswith("http://localhost") and not host.startswith("http://[::1]"):
-        raise ValueError("For privacy, Ollama host must be a loopback address.")
+    parsed=urlsplit(host)
+    if parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "localhost", "::1"} or parsed.username or parsed.password or parsed.path not in {"", "/"} or parsed.query or parsed.fragment:
+        raise ValueError("For privacy, Ollama host must be a plain HTTP loopback address.")
     return host
 
 def _request(path, payload=None, timeout=4):
