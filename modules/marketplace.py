@@ -34,13 +34,10 @@ def create_release(product_slug,version,notes="",approved=False):
     notes=_text(notes,"Release notes",4000)
     package=RELEASES/(slug+"-"+version+".zip")
     if package.exists(): raise FileExistsError("This release package already exists.")
-    from modules.product_factory import package_product
-    draft_path=package_product(slug)
     import zipfile
-    with zipfile.ZipFile(draft_path,"r") as source, zipfile.ZipFile(package,"w",zipfile.ZIP_DEFLATED) as target:
-        for item in source.infolist():
-            data=source.read(item.filename)
-            target.writestr(item,data)
+    with zipfile.ZipFile(package,"w",zipfile.ZIP_DEFLATED) as target:
+        for file in folder.rglob("*"):
+            if file.is_file(): target.write(file,file.relative_to(folder.parent))
     status="approved" if bool(approved) else "draft"
     with connect() as db:
         cur=db.execute("INSERT INTO product_releases(product_slug,version,notes,package_path,status,created_at,approved_at) VALUES(?,?,?,?,?,?,?)",
