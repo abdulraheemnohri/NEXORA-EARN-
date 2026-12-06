@@ -50,6 +50,13 @@ This is a source-level review of the current branch. It is not a penetration tes
 - Website privacy/terms pages are placeholders and require review before public deployment.
 - No release signing or cryptographic update channel yet.
 
+## New Settings & Tools milestone
+
+- Persistent validated settings are stored in SQLite: business name, default currency/category, theme, language/timezone preferences and safety toggles.
+- Dashboard applies theme, business name and default category/currency. Language/timezone values are saved but full translation and date localization remain future work.
+- The built-in tool registry exposes supported local tools and blocks mapped actions when disabled. External publishing/payment entries are deliberately unavailable.
+- Skills Hub now contains ten allowlisted skills, including product validation, competitor snapshot, client onboarding and customer support reply drafts.
+
 ## Recommended next priorities
 
 1. Run the complete Windows test suite after each milestone and add HTTP integration tests for request validation and key workflows.
