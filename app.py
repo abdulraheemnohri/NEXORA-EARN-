@@ -20,6 +20,21 @@ from modules.growth import (create_launch, list_launches, set_checklist_item, ca
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
+_ALLOWED_HOSTS = {"127.0.0.1:8765", "localhost:8765"}
+_ALLOWED_ORIGINS = {"http://127.0.0.1:8765", "http://localhost:8765"}
+
+def _valid_host_header(value):
+    return str(value or "").strip().lower() in _ALLOWED_HOSTS
+
+def _valid_origin_header(origin, host):
+    # Non-browser clients may omit Origin; browsers send it for POST requests.
+    if not origin:
+        return True
+    origin = str(origin).strip().rstrip("/")
+    if origin not in _ALLOWED_ORIGINS:
+        return False
+    expected_host = str(host or "").strip().lower()
+    return origin.rsplit("://", 1)[-1] == expected_host
 
 class Handler(BaseHTTPRequestHandler):
     def _send(self, status, body, content_type="text/html; charset=utf-8"):
@@ -28,6 +43,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=())
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(data)
@@ -46,6 +65,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(status, json.dumps(payload), "application/json; charset=utf-8")
 
     def do_GET(self):
+        if not _valid_host_header(self.headers.get("Host", "")):
+            return self._send(400, "Invalid local Host header")
         path = urlparse(self.path).path
         if path == "/api/summary":
             return self._json(200, {"summary": summary(), "activity": recent_activity()})
@@ -151,6 +172,11 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, "Not found")
 
     def do_POST(self):
+        host = self.headers.get("Host", "")
+        if not _valid_host_header(host):
+            return self._send(400, "Invalid local Host header")
+        if not _valid_origin_header(self.headers.get("Origin", ""), host):
+            return self._send(403, "Cross-origin request blocked")
         path = urlparse(self.path).path
         allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status", "/api/marketing/keywords", "/api/marketing/content", "/api/marketing/content/status", "/api/marketing/campaigns", "/api/marketing/campaigns/status", "/api/marketing/metrics", "/api/finance/transactions", "/api/finance/donations", "/api/finance/donations/status", "/api/system/backups", "/api/system/backups/restore", "/api/automation/jobs", "/api/automation/jobs/status", "/api/automation/run-due", "/api/ai/generate", "/api/intel/opportunities", "/api/intel/sources", "/api/intel/competitors", "/api/intel/feedback", "/api/intel/profitability", "/api/growth/launches", "/api/growth/launches/checklist", "/api/growth/leads", "/api/growth/leads/stage", "/api/growth/emails", "/api/growth/tickets", "/api/growth/tickets/status", "/api/growth/channels", "/api/websites", "/api/websites/package", "/api/marketplace/releases", "/api/marketplace/releases/approve", "/api/marketplace/purchases", "/api/marketplace/licenses", "/api/marketplace/licenses/verify", "/api/marketplace/licenses/status", "/api/marketplace/channels", "/api/skills/status", "/api/skills/run")
         if path not in allowed:
