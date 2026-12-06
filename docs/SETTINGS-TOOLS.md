@@ -15,7 +15,7 @@ The Settings panel accepts a JSON object with these validated keys:
 - `confirm_external_actions`, `confirm_financial_actions`: boolean safety preferences.
 - `local_ai_enabled`: allow local Ollama draft tools.
 
-Unknown keys and invalid values are rejected. Reset restores defaults. Settings changes are written to the audit log. This milestone stores preferences; it does not yet dynamically apply every preference to all forms and views.
+Unknown keys and invalid values are rejected. Reset restores defaults. Settings changes are written to the audit log. Theme, business name, default product category and default currency are applied in the dashboard. Language and timezone preferences are stored for future localization and date-format integration; full translations are not included yet.
 
 ## Built-in tool registry
 
