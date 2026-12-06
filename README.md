@@ -19,7 +19,11 @@ Local-first online business workbench for Windows 10/11, with human approval for
 Digital product factory, storefront listing drafts, CSV order import with duplicate protection, freelance lead pipeline, proposal drafts, project delivery checklists, SEO keyword workspace, content drafts, campaign calendar and performance metrics, multi-currency finance ledger, donation campaign tracking, CSV exports, reconciliation reports, verified local backups, restore with pre-restore safety snapshot, security diagnostics, allowlisted automation scheduler, execution history, Windows sign-in startup scripts optional loopback-only Ollama AI draft generation, evidence-backed opportunity scoring, competitor snapshots, customer feedback records, profitability scenarios, CSV research export, launch readiness checklists, lead capture and funnel reporting, email campaign drafts, support tickets, a user-managed distribution directory, a static website builder with SEO metadata, sitemap, robots.txt, local preview and ZIP export, plus versioned product releases, manual purchase records, hashed license verification, approved downloads, and marketplace directory.
 
 ## Local Skills Hub
-See [docs/SKILLS-HUB.md](docs/SKILLS-HUB.md). Includes six built-in, allowlisted workflows with enable/disable controls and run history: launch plan, SEO metadata, freelance proposal, pricing/break-even, 7-day content plan and backup review. Skills do not execute arbitrary downloaded code or publish automatically.
+See [docs/SKILLS-HUB.md](docs/SKILLS-HUB.md). Includes ten built-in, allowlisted workflows with enable/disable controls and run history: launch plan, SEO metadata, freelance proposal, pricing/break-even, 7-day content plan, backup review, product validation, competitor snapshot, client onboarding and support reply draft. Skills do not execute arbitrary downloaded code or publish automatically.
+
+## Settings and Tools
+
+Validated persistent settings include business name, default currency/category, theme, language/timezone preferences and safety toggles. The built-in tool registry can enable/disable supported local tools; disabled mapped actions are blocked. External publisher and payment processor entries remain unavailable. See [docs/SETTINGS-TOOLS.md](docs/SETTINGS-TOOLS.md).
 
 ## Digital Product Marketplace
 See [docs/MARKETPLACE-DISTRIBUTION.md](docs/MARKETPLACE-DISTRIBUTION.md). Purchase entries are manual records, not payment processing. License plaintext is displayed once; store it securely. Releases require approval before local download.
