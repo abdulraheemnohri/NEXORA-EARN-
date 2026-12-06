@@ -82,12 +82,16 @@ def restore_backup(name):
 
 def security_report():
     checks = []
-    checks.append({"name": "Loopback-only HTTP binding", "status": "pass",
-                   "detail": "The application binds to 127.0.0.1; do not expose it publicly."})
+    checks.append({"name": "Loopback Host and Origin validation", "status": "pass",
+                   "detail": "The HTTP handler rejects unexpected Host headers and cross-origin browser POST requests."})
+    checks.append({"name": "Browser security response headers", "status": "pass",
+                   "detail": "Responses include CSP, frame denial, no-sniff, referrer and permissions policies."})
     checks.append({"name": "SQLite integrity", "status": "pass" if database.DB.exists() and verify_database(database.DB)["ok"] else "warning",
-                   "detail": "Database integrity check; create a backup before major changes."})
+                   "detail": "Run integrity checks and create a verified backup before major changes."})
+    checks.append({"name": "Backup encryption", "status": "warning",
+                   "detail": "Local database backups are not encrypted by this feature; protect them with Windows device encryption and secure storage."})
     checks.append({"name": "Secrets policy", "status": "manual",
                    "detail": "Do not store passwords, API secrets, bank details, card data or OTPs in this local app."})
     checks.append({"name": "External publishing and payments", "status": "manual",
-                   "detail": "Draft-only workflow; review external actions and provider permissions yourself."})
+                   "detail": "External actions are not automated; review drafts and verify transactions using the provider."})
     return {"checks": checks, "backup_count": len(list_backups())}
