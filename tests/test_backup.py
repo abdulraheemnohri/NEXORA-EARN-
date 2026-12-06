@@ -41,6 +41,8 @@ class BackupTests(unittest.TestCase):
     def test_security_report(self):
         report = backup.security_report()
         self.assertEqual(report["checks"][0]["status"], "pass")
+        self.assertTrue(any(x["name"] == "Backup encryption" and x["status"] == "warning" for x in report["checks"]))
+        self.assertTrue(any(x["name"] == "Loopback Host and Origin validation" and x["status"] == "pass" for x in report["checks"]))
 
 if __name__ == "__main__":
     unittest.main()
