@@ -9,6 +9,10 @@ SKILLS=[
  {"id":"pricing-break-even","name":"Pricing & Break-even Calculator","category":"finance","description":"Calculate revenue, contribution and break-even from your own assumptions.","inputs":["price","unit_cost","fixed_cost","expected_units"]},
  {"id":"content-week-plan","name":"7-Day Content Planner","category":"marketing","description":"Create a one-week content plan without publishing or sending anything.","inputs":["topic","audience","offer","channel"]},
  {"id":"backup-health-review","name":"Backup Health Review","category":"security","description":"Review local backup availability and integrity indicators.","inputs":[]},
+ {"id":"product-validation-checklist","name":"Product Validation Checklist","category":"product","description":"Create a customer discovery and validation checklist before building or investing.","inputs":["idea","target_customer","problem","current_alternative","assumption"]},
+ {"id":"competitor-snapshot-brief","name":"Competitor Snapshot Brief","category":"research","description":"Structure a fair competitor comparison from user-provided evidence.","inputs":["product","competitor","competitor_offer","price","strengths","gaps","source"]},
+ {"id":"client-onboarding-checklist","name":"Client Onboarding Checklist","category":"freelance","description":"Prepare project kickoff, access, scope and acceptance steps.","inputs":["client","project","scope","deliverables","deadline","communication_channel"]},
+ {"id":"customer-support-reply","name":"Customer Support Reply Draft","category":"support","description":"Draft a calm, factual support response for human review.","inputs":["customer_name","issue","known_facts","next_step","timeframe","tone"]},
 ]
 
 def initialize_skills():
@@ -65,7 +69,19 @@ def _backup(i):
  from modules.backup import list_backups
  items=list_backups()
  return {"title":"Local backup review","backup_count":len(items),"valid_count":sum(1 for x in items if x["valid"]),"backups":items,"recommendation":"Keep a recent verified copy on a separate secure drive. This review does not encrypt backups."}
-HANDLERS={"product-launch-plan":_launch,"seo-metadata-draft":_seo,"freelance-proposal-outline":_proposal,"pricing-break-even":_pricing,"content-week-plan":_calendar,"backup-health-review":_backup}
+def _validation(i):
+ idea=_s(i,"idea",500,True);customer=_s(i,"target_customer",300,True);problem=_s(i,"problem",500,True);alternative=_s(i,"current_alternative",400,True);assumption=_s(i,"assumption",500,True)
+ return {"title":"Validation checklist: "+idea,"customer":customer,"problem":problem,"current_alternative":alternative,"assumption_to_test":assumption,"steps":["Interview 5–10 people in the target segment without pitching first","Ask how often the problem occurs and what it currently costs","Observe the existing workaround","Test willingness to pay with a clear, non-binding offer","Record evidence, contradictory feedback and sample size","Set a pass/fail threshold before building"],"decision":"Do not treat compliments, survey clicks or this generated checklist as proof of demand."}
+def _competitor(i):
+ product=_s(i,"product",180,True);competitor=_s(i,"competitor",180,True);offer=_s(i,"competitor_offer",700,True);price=_s(i,"price",80);strengths=_s(i,"strengths",600);gaps=_s(i,"gaps",600);source=_s(i,"source",500)
+ return {"title":"Competitor snapshot: "+competitor,"product":product,"competitor":competitor,"offer":offer,"price":price,"strengths":strengths,"possible_gaps":gaps,"source":source,"review_notes":"Verify price, feature claims and source date. Compare like-for-like and do not infer weaknesses without evidence."}
+def _onboarding(i):
+ client=_s(i,"client",180,True);project=_s(i,"project",180,True);scope=_s(i,"scope",900,True);deliverables=_s(i,"deliverables",800,True);deadline=_s(i,"deadline",120,True);channel=_s(i,"communication_channel",120,True)
+ return {"title":"Client onboarding: "+project,"client":client,"scope":scope,"deliverables":deliverables,"deadline":deadline,"communication_channel":channel,"checklist":["Confirm signed scope, fee, payment milestones and revision limits","Confirm project owner and decision-maker","Collect only required project files and access; never request passwords or OTPs","Agree on communication channel and response expectations","Confirm milestone dates and acceptance criteria","Create project workspace and task list","Send kickoff summary for written approval"]}
+def _support(i):
+ name=_s(i,"customer_name",140);issue=_s(i,"issue",900,True);facts=_s(i,"known_facts",900,True);next_step=_s(i,"next_step",500,True);timeframe=_s(i,"timeframe",120,True);tone=_s(i,"tone",40) or "professional"
+ return {"title":"Support reply draft","draft":f"Hello {name or 'there'},\n\nThank you for contacting us about: {issue}.\n\nWhat we know so far: {facts}.\n\nNext step: {next_step}. We expect to update you {timeframe}.\n\nThank you for your patience.\n\nTone requested: {tone}.","review_notes":"Confirm facts and timeframe before sending. Do not promise refunds, fixes or outcomes that have not been approved. Draft only; not sent."}
+HANDLERS={"product-launch-plan":_launch,"seo-metadata-draft":_seo,"freelance-proposal-outline":_proposal,"pricing-break-even":_pricing,"content-week-plan":_calendar,"backup-health-review":_backup,"product-validation-checklist":_validation,"competitor-snapshot-brief":_competitor,"client-onboarding-checklist":_onboarding,"customer-support-reply":_support}
 
 def run_skill(skill_id,inputs=None):
  inputs=inputs or {}
