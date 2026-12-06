@@ -37,7 +37,7 @@ No income is guaranteed. Third-party selling and payout services require the use
 See [docs/BACKUP-SECURITY.md](docs/BACKUP-SECURITY.md). Backups are on-device, unencrypted by this feature, and should be copied to a separate secure drive. Restore creates a pre-restore snapshot first.
 
 ## Project review
-See [docs/PROJECT-REVIEW.md](docs/PROJECT-REVIEW.md) for current implementation boundaries, security findings and next priorities. The application is a local workbench, not an autonomous income generator or hosted customer portal.
+See [docs/PROJECT-REVIEW.md](docs/PROJECT-REVIEW.md) for current implementation boundaries, security findings and next priorities. See [docs/SETTINGS-TOOLS.md](docs/SETTINGS-TOOLS.md) for persistent settings and the safe tool registry. The application is a local workbench, not an autonomous income generator or hosted customer portal.
 
 ## Tests
 Run: `py -m unittest discover -s tests -v`
