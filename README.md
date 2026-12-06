@@ -1,6 +1,6 @@
 # NEXORA EARN
 
-Local-first autonomous online business workbench for Windows 10/11. See the setup, architecture, earning engines, security rules and development instructions below.
+Local-first online business workbench for Windows 10/11, with human approval for external and financial actions. See the setup, architecture, earning engines, security rules and development instructions below.
 
 ## Quick start
 1. Install Python 3.11+ and enable Add Python to PATH.
@@ -15,7 +15,7 @@ Local-first autonomous online business workbench for Windows 10/11. See the setu
 - Safe-mode policy: generated work remains draft; publishing and financial actions require approval.
 - Windows launch scripts and CI tests.
 
-## Planned modules
+## Implemented local modules
 Digital product factory, storefront listing drafts, CSV order import with duplicate protection, freelance lead pipeline, proposal drafts, project delivery checklists, SEO keyword workspace, content drafts, campaign calendar and performance metrics, multi-currency finance ledger, donation campaign tracking, CSV exports, reconciliation reports, verified local backups, restore with pre-restore safety snapshot, security diagnostics, allowlisted automation scheduler, execution history, Windows sign-in startup scripts optional loopback-only Ollama AI draft generation, evidence-backed opportunity scoring, competitor snapshots, customer feedback records, profitability scenarios, CSV research export, launch readiness checklists, lead capture and funnel reporting, email campaign drafts, support tickets, a user-managed distribution directory, a static website builder with SEO metadata, sitemap, robots.txt, local preview and ZIP export, plus versioned product releases, manual purchase records, hashed license verification, approved downloads, and marketplace directory.
 
 ## Local Skills Hub
@@ -35,6 +35,9 @@ No income is guaranteed. Third-party selling and payout services require the use
 
 ## Backup and restore
 See [docs/BACKUP-SECURITY.md](docs/BACKUP-SECURITY.md). Backups are on-device, unencrypted by this feature, and should be copied to a separate secure drive. Restore creates a pre-restore snapshot first.
+
+## Project review
+See [docs/PROJECT-REVIEW.md](docs/PROJECT-REVIEW.md) for current implementation boundaries, security findings and next priorities. The application is a local workbench, not an autonomous income generator or hosted customer portal.
 
 ## Tests
 Run: `py -m unittest discover -s tests -v`
