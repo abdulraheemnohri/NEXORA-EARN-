@@ -17,7 +17,7 @@ from modules.web_builder import create_website, list_websites, package_website, 
 from modules.skills import list_skills, list_skill_runs, set_skill_enabled, run_skill, initialize_skills
 from modules.marketplace import (create_release, approve_release, list_releases, create_purchase, list_purchases, issue_license, verify_license, set_license_status, list_licenses, prepare_download, download_stats, add_market_channel, list_market_channels)
 from modules.growth import (create_launch, list_launches, set_checklist_item, capture_lead, list_leads as list_growth_leads, set_lead_stage, funnel_report, create_email_draft, list_email_drafts, create_ticket, list_tickets, set_ticket_status, add_channel, list_channels)
-from modules.settings import get_settings, update_settings, reset_settings, list_tools, set_tool_enabled, initialize_settings
+from modules.settings import get_settings, update_settings, reset_settings, list_tools, set_tool_enabled, initialize_settings, require_tool_enabled
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
@@ -193,6 +193,27 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length).decode("utf-8"))
             if not isinstance(body, dict):
                 return self._json(400, {"error": "JSON object required."})
+            required_tools = {
+                "/api/products": "product-workspace",
+                "/api/products/package": "product-workspace",
+                "/api/freelance/proposals": "proposal-draft",
+                "/api/system/backups": "backup-create",
+                "/api/finance/transactions": "finance-ledger",
+                "/api/marketplace/releases": "marketplace-release",
+                "/api/ai/generate": "local-ai-draft",
+            }
+            if path in required_tools:
+                require_tool_enabled(required_tools[path])
+            if path == "/api/skills/run":
+                skill_tools = {
+                    "pricing-break-even": "pricing-calculator",
+                    "seo-metadata-draft": "seo-draft",
+                    "freelance-proposal-outline": "proposal-draft",
+                    "backup-health-review": "backup-create",
+                }
+                tool_id = skill_tools.get(body.get("skill_id",""))
+                if tool_id:
+                    require_tool_enabled(tool_id)
             if path == "/api/settings":
                 return self._json(200, {"settings": update_settings(body.get("settings",{}))})
             if path == "/api/settings/reset":
