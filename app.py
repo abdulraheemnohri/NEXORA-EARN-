@@ -17,6 +17,7 @@ from modules.web_builder import create_website, list_websites, package_website, 
 from modules.skills import list_skills, list_skill_runs, set_skill_enabled, run_skill, initialize_skills
 from modules.marketplace import (create_release, approve_release, list_releases, create_purchase, list_purchases, issue_license, verify_license, set_license_status, list_licenses, prepare_download, download_stats, add_market_channel, list_market_channels)
 from modules.growth import (create_launch, list_launches, set_checklist_item, capture_lead, list_leads as list_growth_leads, set_lead_stage, funnel_report, create_email_draft, list_email_drafts, create_ticket, list_tickets, set_ticket_status, add_channel, list_channels)
+from modules.settings import get_settings, update_settings, reset_settings, list_tools, set_tool_enabled, initialize_settings
 
 ROOT = Path(__file__).parent
 HOST, PORT = "127.0.0.1", 8765
@@ -70,6 +71,10 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/summary":
             return self._json(200, {"summary": summary(), "activity": recent_activity()})
+        if path == "/api/settings":
+            return self._json(200, {"settings": get_settings()})
+        if path == "/api/tools":
+            return self._json(200, {"tools": list_tools()})
         if path == "/api/websites":
             return self._json(200, {"websites": list_websites()})
         if path.startswith("/websites/"):
@@ -178,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
         if not _valid_origin_header(self.headers.get("Origin", ""), host):
             return self._send(403, "Cross-origin request blocked")
         path = urlparse(self.path).path
-        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status", "/api/marketing/keywords", "/api/marketing/content", "/api/marketing/content/status", "/api/marketing/campaigns", "/api/marketing/campaigns/status", "/api/marketing/metrics", "/api/finance/transactions", "/api/finance/donations", "/api/finance/donations/status", "/api/system/backups", "/api/system/backups/restore", "/api/automation/jobs", "/api/automation/jobs/status", "/api/automation/run-due", "/api/ai/generate", "/api/intel/opportunities", "/api/intel/sources", "/api/intel/competitors", "/api/intel/feedback", "/api/intel/profitability", "/api/growth/launches", "/api/growth/launches/checklist", "/api/growth/leads", "/api/growth/leads/stage", "/api/growth/emails", "/api/growth/tickets", "/api/growth/tickets/status", "/api/growth/channels", "/api/websites", "/api/websites/package", "/api/marketplace/releases", "/api/marketplace/releases/approve", "/api/marketplace/purchases", "/api/marketplace/licenses", "/api/marketplace/licenses/verify", "/api/marketplace/licenses/status", "/api/marketplace/channels", "/api/skills/status", "/api/skills/run")
+        allowed = ("/api/products", "/api/products/package", "/api/storefront/listings", "/api/storefront/approve", "/api/storefront/import-orders", "/api/freelance/leads", "/api/freelance/leads/status", "/api/freelance/proposals", "/api/freelance/projects", "/api/freelance/projects/status", "/api/freelance/tasks/status", "/api/marketing/keywords", "/api/marketing/content", "/api/marketing/content/status", "/api/marketing/campaigns", "/api/marketing/campaigns/status", "/api/marketing/metrics", "/api/finance/transactions", "/api/finance/donations", "/api/finance/donations/status", "/api/system/backups", "/api/system/backups/restore", "/api/automation/jobs", "/api/automation/jobs/status", "/api/automation/run-due", "/api/ai/generate", "/api/intel/opportunities", "/api/intel/sources", "/api/intel/competitors", "/api/intel/feedback", "/api/intel/profitability", "/api/growth/launches", "/api/growth/launches/checklist", "/api/growth/leads", "/api/growth/leads/stage", "/api/growth/emails", "/api/growth/tickets", "/api/growth/tickets/status", "/api/growth/channels", "/api/websites", "/api/websites/package", "/api/marketplace/releases", "/api/marketplace/releases/approve", "/api/marketplace/purchases", "/api/marketplace/licenses", "/api/marketplace/licenses/verify", "/api/marketplace/licenses/status", "/api/marketplace/channels", "/api/skills/status", "/api/skills/run", "/api/settings", "/api/settings/reset", "/api/tools/status")
         if path not in allowed:
             return self._send(404, "Not found")
         try:
@@ -188,6 +193,12 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length).decode("utf-8"))
             if not isinstance(body, dict):
                 return self._json(400, {"error": "JSON object required."})
+            if path == "/api/settings":
+                return self._json(200, {"settings": update_settings(body.get("settings",{}))})
+            if path == "/api/settings/reset":
+                return self._json(200, {"settings": reset_settings()})
+            if path == "/api/tools/status":
+                return self._json(200, {"tool": set_tool_enabled(body.get("tool_id",""),body.get("enabled",False))})
             if path == "/api/skills/status":
                 return self._json(200, {"skill": set_skill_enabled(body.get("skill_id",""), body.get("enabled",False))})
             if path == "/api/skills/run":
@@ -335,6 +346,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     initialize()
+    initialize_settings()
     initialize_skills()
     start_scheduler()
     print(f"NEXORA EARN running locally: http://{HOST}:{PORT}")
