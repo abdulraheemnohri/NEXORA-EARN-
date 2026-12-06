@@ -51,6 +51,8 @@ class SettingsAndToolsTests(unittest.TestCase):
         settings.update_settings({"local_ai_enabled":True})
         self.assertTrue(settings.set_tool_enabled("local-ai-draft",True)["enabled"])
         self.assertFalse(settings.set_tool_enabled("pricing-calculator",False)["enabled"])
+        with self.assertRaises(ValueError):
+            settings.require_tool_enabled("pricing-calculator")
 
     def test_tool_ids_are_allowlisted(self):
         with self.assertRaises(ValueError):
