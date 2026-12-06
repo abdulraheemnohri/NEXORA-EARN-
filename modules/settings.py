@@ -100,3 +100,7 @@ def set_tool_enabled(tool_id,enabled):
 
 def tool_is_enabled(tool_id):
     return any(t["id"]==tool_id and t["enabled"] for t in list_tools())
+
+def require_tool_enabled(tool_id):
+    if not tool_is_enabled(tool_id):
+        raise ValueError("Tool is disabled in Settings: "+tool_id)
